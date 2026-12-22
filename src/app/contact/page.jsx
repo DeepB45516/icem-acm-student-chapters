@@ -1,199 +1,89 @@
-"use client";
+import Link from "next/link";
+import ContactForm from "@/components/ContactForm";
 
-import React, { useState } from "react";
-import { Mail, Phone, MapPin, Clock, ExternalLink, Send, CheckCircle2 } from "lucide-react";
+export const metadata = { title: "Contact | ICEM ACM Student Chapter" };
 
 export default function ContactPage() {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    subject: "Membership Query",
-    message: "",
-  });
-  const [submitted, setSubmitted] = useState(false);
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setSubmitted(true);
-    setTimeout(() => {
-      setSubmitted(false);
-      setFormData({
-        name: "",
-        email: "",
-        subject: "Membership Query",
-        message: "",
-      });
-    }, 4000);
-  };
-
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-      {/* Toast */}
-      {submitted && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#003c84] text-white px-6 py-3.5 rounded-full text-sm font-semibold shadow-2xl flex items-center gap-2.5 animate-in fade-in slide-in-from-bottom-5 duration-300 border border-teal-400/40">
-          <CheckCircle2 className="w-5 h-5 text-teal-300" />
-          <span>Thanks! Your message has been noted — the chapter desk will reply by email.</span>
+    <>
+      <section className="page-header">
+        <div className="wrap">
+          <div className="breadcrumb"><Link href="/">Home</Link> / Contact</div>
+          <span className="eyebrow">We usually reply within 2 working days</span>
+          <h1>Get in Touch</h1>
+          <p>Questions about membership, sponsoring an event, or collaborating with the chapter? Reach out below.</p>
         </div>
-      )}
+      </section>
+      <section className="section">
+        <div className="wrap contact-grid">
+          <div>
+            <h2 style={{ fontSize: "22px", marginBottom: "22px" }}>Contact Details</h2>
+            <div className="contact-item">
+              <div className="ic"><svg viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg></div>
+              <div><b>Chapter Office</b><span>Dept. of AI &amp; Data Science, 4th Floor,<br />Indira College of Engineering and Management, Pune</span></div>
+            </div>
+            <div className="contact-item">
+              <div className="ic"><svg viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round"><path d="M4 4h16v16H4z" opacity="0" /><path d="m22 6-10 7L2 6" /><path d="M2 6h20v12H2z" /></svg></div>
+              <div><b>Email</b><a href="mailto:acmstudentchapter@indiraicem.ac.in">acmstudentchapter@indiraicem.ac.in</a></div>
+            </div>
+            <div className="contact-item">
+              <div className="ic"><svg viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" /></svg></div>
+              <div><b>Chapter Desk</b><a href="tel:+919881383933">+91 98813 83933</a></div>
+            </div>
+            <div className="contact-item">
+              <div className="ic"><svg viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" /></svg></div>
+              <div><b>Student Coordinator</b><a href="tel:+917700024760">+91 7700 024 760</a></div>
+            </div>
+            <div className="contact-item">
+              <div className="ic"><svg viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg></div>
+              <div><b>Office Hours</b><span>Mon–Fri, 2:00 PM – 5:00 PM (Chapter Room, 4th Floor)</span></div>
+            </div>
 
-      {/* Header */}
-      <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
-        <h1 className="text-2xl font-bold text-[#003c84] mb-2">Get in Touch</h1>
-        <p className="text-xs sm:text-sm text-slate-600">
-          Questions regarding student membership, event collaborations, or symposium publications? Reach out below.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Left Column: Contact Details & Map */}
-        <div className="space-y-6">
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-            <h2 className="text-lg font-bold text-[#003c84]">Chapter Secretariat Desk</h2>
-            <div className="space-y-4 text-xs sm:text-sm text-slate-700 bg-slate-50 p-5 rounded-xl border border-slate-200">
-              <div className="flex items-start gap-3">
-                <MapPin className="w-4 h-4 text-[#278da4] flex-shrink-0 mt-0.5" />
-                <div>
-                  <strong className="text-slate-900 block">Chapter Office:</strong>
-                  <span>Dept. of AI &amp; Data Science, 4th Floor, Indira College of Engineering and Management (ICEM), Parandwadi, Pune – 410506.</span>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <Mail className="w-4 h-4 text-[#278da4] flex-shrink-0 mt-0.5" />
-                <div>
-                  <strong className="text-slate-900 block">Email Address:</strong>
-                  <a href="mailto:acmstudentchapter@indiraicem.ac.in" className="text-[#003c84] font-semibold hover:underline">
-                    acmstudentchapter@indiraicem.ac.in
-                  </a>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <Phone className="w-4 h-4 text-[#278da4] flex-shrink-0 mt-0.5" />
-                <div>
-                  <strong className="text-slate-900 block">Contact Desk:</strong>
-                  <div className="flex flex-wrap gap-x-3 gap-y-1 mt-0.5">
-                    <span>Chapter Desk: <a href="tel:+919881383933" className="text-[#003c84] font-semibold hover:underline">+91 98813 83933</a></span>
-                    <span className="text-slate-300">|</span>
-                    <span>Coordinator: <a href="tel:+917700024760" className="text-[#003c84] font-semibold hover:underline">+91 7700 024 760</a></span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <Clock className="w-4 h-4 text-[#278da4] flex-shrink-0 mt-0.5" />
-                <div>
-                  <strong className="text-slate-900 block">Office Hours:</strong>
-                  <span>Monday to Friday, 2:00 PM – 5:00 PM (Chapter Room, 4th Floor)</span>
-                </div>
-              </div>
+            <div className="map-embed" style={{ marginTop: "28px" }}>
+              <iframe loading="lazy" referrerPolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Indira+College+of+Engineering+and+Management,+Pune&amp;output=embed" title="ICEM campus map" />
             </div>
           </div>
 
-          {/* Interactive Google Map Embed */}
-          <div className="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm overflow-hidden aspect-[16/9]">
-            <iframe
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              src="https://www.google.com/maps?q=Indira+College+of+Engineering+and+Management,+Pune&output=embed"
-              title="ICEM campus map"
-              className="w-full h-full rounded-xl border-0"
-            />
+          <div>
+            <h2 style={{ fontSize: "22px", marginBottom: "22px" }}>Send a Message</h2>
+            <ContactForm />
           </div>
         </div>
-
-        {/* Right Column: Send a Message Form & ACM Global Portals */}
-        <div className="space-y-6">
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-            <h2 className="text-lg font-bold text-[#003c84] mb-4">Send a Message</h2>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Full Name</label>
-                <input
-                  type="text"
-                  required
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="Your full name"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-hidden focus:border-[#003c84] focus:ring-2 focus:ring-blue-100"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Email Address</label>
-                <input
-                  type="email"
-                  required
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  placeholder="you@example.com"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-hidden focus:border-[#003c84] focus:ring-2 focus:ring-blue-100"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Subject</label>
-                <select
-                  value={formData.subject}
-                  onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-hidden focus:border-[#003c84] focus:ring-2 focus:ring-blue-100 bg-white"
-                >
-                  <option>Membership Query</option>
-                  <option>Event Sponsorship</option>
-                  <option>Collaboration Proposal</option>
-                  <option>Certificate Verification Inquiry</option>
-                  <option>General Question</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">Message</label>
-                <textarea
-                  required
-                  rows={4}
-                  value={formData.message}
-                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  placeholder="How can we assist you?"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-hidden focus:border-[#003c84] focus:ring-2 focus:ring-blue-100 resize-none"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="w-full py-3 px-4 rounded-xl bg-[#003c84] hover:bg-[#002d66] text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <Send className="w-4 h-4" />
-                <span>Send Message to Chapter Desk</span>
-              </button>
-            </form>
+      </section>
+      <section className="section section-alt">
+        <div className="wrap">
+          <div className="section-head">
+            <span className="eyebrow">Beyond our chapter</span>
+            <h2>Official ACM Resources</h2>
           </div>
-
-          {/* Official ACM Global Portals */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <h2 className="text-lg font-bold text-[#003c84]">Official ACM Global Portals</h2>
-            {[
-              { name: "ACM.org Global Home", desc: "Global Association for Computing Machinery portal.", url: "https://www.acm.org" },
-              { name: "ACM Digital Library", desc: "Full-text database of computing research literature.", url: "https://dl.acm.org" },
-              { name: "ACM Student Membership", desc: "Individual global student membership sign-up.", url: "https://www.acm.org/membership/student" },
-              { name: "ACM Special Interest Groups", desc: "Technical communities (SIGAI, SIGGRAPH, SIGKDD).", url: "https://www.acm.org/special-interest-groups" },
-            ].map((res, i) => (
-              <a
-                key={i}
-                href={res.url}
-                target="_blank"
-                rel="noreferrer"
-                className="block p-3 rounded-xl border border-slate-200 hover:border-[#003c84] hover:bg-slate-50 transition"
-              >
-                <div className="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-900">
-                  <span>{res.name}</span>
-                  <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
-                </div>
-                <p className="text-xs text-slate-500 mt-0.5">{res.desc}</p>
-              </a>
-            ))}
+          <div className="resource-link-grid">
+            <a href="https://www.acm.org" target="_blank" rel="noopener" className="resource-link-card">
+              <div className="ic"><svg viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /></svg></div>
+              <div><h3>ACM.org ↗</h3><p>The global home of the Association for Computing Machinery.</p></div>
+            </a>
+            <a href="https://dl.acm.org" target="_blank" rel="noopener" className="resource-link-card">
+              <div className="ic"><svg viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg></div>
+              <div><h3>ACM Digital Library ↗</h3><p>Research papers, journals, and proceedings from ACM's full catalog.</p></div>
+            </a>
+            <a href="https://www.acm.org/membership/student-membership" target="_blank" rel="noopener" className="resource-link-card">
+              <div className="ic"><svg viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /></svg></div>
+              <div><h3>ACM Student Membership ↗</h3><p>Sign up for individual ACM Global Student Membership.</p></div>
+            </a>
+            <a href="https://www.acm.org/special-interest-groups" target="_blank" rel="noopener" className="resource-link-card">
+              <div className="ic"><svg viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.2.63.75 1.07 1.41 1.07H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg></div>
+              <div><h3>ACM Special Interest Groups ↗</h3><p>Explore SIGs across AI, security, HCI, data, and more.</p></div>
+            </a>
+            <a href="https://www.acm.org/chapters" target="_blank" rel="noopener" className="resource-link-card">
+              <div className="ic"><svg viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg></div>
+              <div><h3>ACM Chapters Directory ↗</h3><p>Find and connect with other ACM Student and Professional Chapters.</p></div>
+            </a>
+            <a href="https://www.acm.org/education/curricula-recommendations" target="_blank" rel="noopener" className="resource-link-card">
+              <div className="ic"><svg viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg></div>
+              <div><h3>ACM Curricula Guidelines ↗</h3><p>ACM/IEEE recommendations shaping computing education worldwide.</p></div>
+            </a>
           </div>
         </div>
-      </div>
-    </div>
+      </section>
+    </>
   );
 }

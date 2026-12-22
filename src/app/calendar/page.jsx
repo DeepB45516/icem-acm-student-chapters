@@ -1,388 +1,383 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { createRecordId } from "@/components/createRecordId";
+import { readPortalSession } from "@/auth/portalAuth";
+import { isWebmasterSession } from "@/components/siteSession";
+import { useSiteSession } from "@/components/useSiteSession";
+import { useRef, useState } from "react";
 import Link from "next/link";
-import {
-  Calendar as CalendarIcon, Clock, MapPin, Tag, Filter,
-  ExternalLink, ChevronLeft, ChevronRight, CheckCircle2,
-  Users, Sparkles, BookOpen, AlertCircle, X, Plus
-} from "lucide-react";
+import { CalendarDays, Clock, Download, GraduationCap, List, MapPin, Plus, Printer, X } from "lucide-react";
+import { externalUrl, getStoredContent, useStoredContent } from "@/components/useStoredContent";
+import "./calendar.css";
 
-const initialAcademicEvents = [
-  {
-    id: "acad-1",
-    title: "SPPU In-Semester Exam (In-Sem 1)",
-    category: "exam",
-    startDate: "2026-10-14",
-    endDate: "2026-10-18",
-    time: "10:30 AM – 01:30 PM",
-    venue: "Main Examination Hall, ICEM",
-    organizer: "SPPU Examination Cell",
-    description: "Compulsory in-semester descriptive evaluations across Third & Final Year AI & Data Science subjects.",
-    badge: "Official Exam",
-  },
-  {
-    id: "acad-2",
-    title: "CodeStorm 24-Hour AI Hackathon",
-    category: "chapter",
-    startDate: "2026-10-24",
-    endDate: "2026-10-25",
-    time: "09:00 AM – Next Day 10:00 AM",
-    venue: "ICEM Central Auditorium & AI Compute Labs",
-    organizer: "ICEM ACM Student Chapter",
-    description: "Flagship 24-hr overnight hackathon focusing on practical AI solutions for campus ecosystems with ₹50,000 in prizes.",
-    badge: "Flagship Chapter Event",
-    link: "/events",
-  },
-  {
-    id: "acad-3",
-    title: "Generative AI & Deep Learning Bootcamp",
-    category: "workshop",
-    startDate: "2026-11-04",
-    endDate: "2026-11-06",
-    time: "02:00 PM – 05:30 PM",
-    venue: "AI & DS Seminar Hall 301",
-    organizer: "ICEM ACM Technical Cohort",
-    description: "Hands-on PyTorch, Transformers, and fine-tuning open-weights models on department workstation GPUs.",
-    badge: "Certified Workshop",
-    link: "/events",
-  },
-  {
-    id: "acad-4",
-    title: "Diwali Institutional Break & Vacation",
-    category: "holiday",
-    startDate: "2026-11-10",
-    endDate: "2026-11-16",
-    time: "All Day",
-    venue: "ICEM Campus Closed",
-    organizer: "Indira College Administration",
-    description: "Official institutional holiday period as notified by the college directorate.",
-    badge: "College Holiday",
-  },
-  {
-    id: "acad-5",
-    title: "BE Capstone Project Phase 1 Synopsis Submission",
-    category: "milestone",
-    startDate: "2026-11-20",
-    endDate: "2026-11-20",
-    time: "Before 04:00 PM",
-    venue: "AI & DS Department Project Secretariat",
-    organizer: "Academic Project Committee",
-    description: "Final deadline for synopsis approval, problem statements, and guide sign-offs for final-year students.",
-    badge: "Academic Deadline",
-  },
-  {
-    id: "acad-6",
-    title: "Research Paper Reading Circle (Vision-Language Models)",
-    category: "chapter",
-    startDate: "2026-11-28",
-    endDate: "2026-11-28",
-    time: "03:00 PM – 05:00 PM",
-    venue: "Room 204, AI-DS Dept",
-    organizer: "ICEM ACM Student Chapter",
-    description: "Peer discussion on recent multi-modal research papers and Jupyter notebook architecture reproductions.",
-    badge: "Research Circle",
-    link: "/events",
-  },
-];
-
-const categoryLabels = {
-  all: "All Schedules",
-  chapter: "Chapter Hackathons & Events",
-  exam: "University Exams (SPPU)",
-  workshop: "Technical Bootcamps",
-  milestone: "Project Milestones",
-  holiday: "Institutional Holidays",
+const storageKey = "acm_academic_events";
+const firstMonth = new Date(2026, 9, 1);
+const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const categories = {
+  exam: "Exams & Tests",
+  workshop: "ACM Workshops",
+  hackathon: "Hackathons & Contests",
+  seminar: "Seminars",
+  deadline: "Project Submissions",
+  holiday: "College Holidays",
 };
 
-export default function CalendarPage() {
-  const [selectedFilter, setSelectedFilter] = useState("all");
-  const [eventsList, setEventsList] = useState(initialAcademicEvents);
-  const [activeModalEvent, setActiveModalEvent] = useState(null);
-  const [viewMode, setViewMode] = useState("list"); // "list" | "grid"
+function dateKey(date) {
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((part, index) => String(part).padStart(index ? 2 : 4, "0"))
+    .join("-");
+}
 
-  // Load custom events from localStorage (synced with Chapter Portal)
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem("acm_custom_events");
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          const dynamicEvents = parsed.map((e) => ({
-            id: e.id || `custom-${Date.now()}`,
-            title: e.title || e.name || "Chapter Activity",
-            category: "chapter",
-            startDate: e.date || "2026-10-30",
-            endDate: e.date || "2026-10-30",
-            time: "10:00 AM – 04:00 PM",
-            venue: e.venue || "Campus Auditorium / Labs",
-            organizer: e.uploadedBy || "ICEM ACM Student Chapter",
-            description: e.desc || e.description || "Activity organized by chapter coordinators.",
-            badge: "Live Chapter Event",
-            link: e.regLink || "/events",
-          }));
-          setEventsList([...initialAcademicEvents, ...dynamicEvents]);
-        }
-      }
-    } catch (err) {}
-  }, []);
+function parseDate(value) {
+  return new Date(`${value}T00:00:00`);
+}
 
-  const filteredEvents = selectedFilter === "all"
-    ? eventsList
-    : eventsList.filter((e) => e.category === selectedFilter);
+function normalizeEvent(event, type, index) {
+  const startDate = event.startDate || event.date;
+  if (typeof startDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(startDate) || Number.isNaN(parseDate(startDate).getTime())) return null;
 
-  const getCategoryColor = (cat) => {
-    switch (cat) {
-      case "chapter":
-        return "bg-blue-100 text-[#003c84] border-blue-200";
-      case "exam":
-        return "bg-amber-100 text-amber-900 border-amber-200";
-      case "workshop":
-        return "bg-teal-100 text-teal-800 border-teal-200";
-      case "holiday":
-        return "bg-rose-100 text-rose-800 border-rose-200";
-      case "milestone":
-        return "bg-purple-100 text-purple-800 border-purple-200";
-      default:
-        return "bg-slate-100 text-slate-800 border-slate-200";
-    }
+  return {
+    ...event,
+    id: event.id ?? `${type}-${index}`,
+    source: type,
+    title: event.title || event.name || "Chapter Activity",
+    category: ({ chapter: "hackathon", milestone: "deadline" })[event.category] || event.category || "hackathon",
+    startDate,
+    endDate: /^\d{4}-\d{2}-\d{2}$/.test(event.endDate) && !Number.isNaN(parseDate(event.endDate).getTime()) && event.endDate >= startDate ? event.endDate : startDate,
+    description: event.description || event.desc,
+    organizer: event.organizer || event.uploadedBy || "ICEM ACM Student Chapter",
   };
+}
+
+function calendarDate(value) {
+  return value.replaceAll("-", "");
+}
+
+function dayAfter(value) {
+  const date = parseDate(value);
+  date.setDate(date.getDate() + 1);
+  return calendarDate(dateKey(date));
+}
+
+function escapeIcs(value = "") {
+  return String(value).replaceAll("\\", "\\\\").replace(/\r?\n|\r/g, "\\n").replaceAll(",", "\\,").replaceAll(";", "\\;");
+}
+
+function downloadCalendar(events, filename) {
+  const stamp = new Date().toISOString().replace(/[-:]|\.\d{3}/g, "");
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ICEM ACM//Academic Calendar//EN"];
+  for (const event of events) {
+    lines.push(
+      "BEGIN:VEVENT",
+      `UID:${encodeURIComponent(event.source + "-" + event.id)}@acm.indiraicem.ac.in`,
+      `DTSTAMP:${stamp}`,
+      `DTSTART;VALUE=DATE:${calendarDate(event.startDate)}`,
+      `DTEND;VALUE=DATE:${dayAfter(event.endDate)}`,
+      `SUMMARY:${escapeIcs(event.title)}`,
+      `LOCATION:${escapeIcs(event.venue)}`,
+      `DESCRIPTION:${escapeIcs([event.time, event.description].filter(Boolean).join("\n"))}`,
+      "END:VEVENT",
+    );
+  }
+  const url = URL.createObjectURL(new Blob([[...lines, "END:VCALENDAR", ""].join("\r\n")], { type: "text/calendar;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function googleCalendarUrl(event) {
+  const query = new URLSearchParams({
+    action: "TEMPLATE",
+    text: event.title,
+    dates: `${calendarDate(event.startDate)}/${dayAfter(event.endDate)}`,
+    details: [event.time, event.description].filter(Boolean).join("\n"),
+    location: event.venue || "",
+  });
+  return `https://calendar.google.com/calendar/render?${query}`;
+}
+
+export default function CalendarPage() {
+  const isPublisher = isWebmasterSession(useSiteSession());
+  const [month, setMonth] = useState(firstMonth);
+  const [view, setView] = useState("grid");
+  const [category, setCategory] = useState("all");
+  const [query, setQuery] = useState("");
+  const [detail, setDetail] = useState(null);
+  const [formDate, setFormDate] = useState("");
+  const [savedEvents, setSavedEvents] = useState(null);
+  const [feedback, setFeedback] = useState("");
+  const addDialog = useRef(null);
+  const detailDialog = useRef(null);
+  const savingEvent = useRef(false);
+  const localEvents = useStoredContent(storageKey);
+  const chapterEvents = useStoredContent("acm_custom_events");
+
+  const events = [
+    ...(savedEvents ?? localEvents).map((event, index) => normalizeEvent(event, "calendar", index)),
+    ...chapterEvents.map((event, index) => normalizeEvent(event, "chapter", index)),
+  ].filter(Boolean);
+
+  const search = query.trim().toLowerCase();
+  const filtered = events
+    .filter((event) => (category === "all" || event.category === category)
+      && [event.title, event.venue, event.description].some((value) => String(value ?? "").toLowerCase().includes(search)))
+    .sort((a, b) => a.startDate.localeCompare(b.startDate));
+
+  const year = month.getFullYear();
+  const monthIndex = month.getMonth();
+  const monthLabel = month.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  const firstWeekday = new Date(year, monthIndex, 1).getDay();
+  const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+  const days = Array.from({ length: Math.ceil((firstWeekday + daysInMonth) / 7) * 7 }, (_, index) => new Date(year, monthIndex, index + 1 - firstWeekday));
+  const monthStart = dateKey(new Date(year, monthIndex, 1));
+  const monthEnd = dateKey(new Date(year, monthIndex + 1, 0));
+  const agenda = filtered.filter((event) => event.startDate <= monthEnd && event.endDate >= monthStart);
+  const detailLink = detail && externalUrl(detail.regLink || detail.registrationLink || detail.link);
+
+  function openAdd(date = monthStart) {
+    if (!isPublisher) return;
+    setFormDate(date);
+    setFeedback("");
+    addDialog.current.querySelector("form").reset();
+    addDialog.current.showModal();
+  }
+
+  function openDetail(event) {
+    setDetail(event);
+    setFeedback("");
+    detailDialog.current.showModal();
+  }
+
+  async function saveList(change) {
+    if (savingEvent.current) return false;
+    savingEvent.current = true;
+    try {
+      if (!isWebmasterSession(await readPortalSession())) {
+        setFeedback("Only the chapter webmaster can change calendar entries.");
+        return false;
+      }
+      const list = change(getStoredContent(storageKey));
+      window.localStorage.setItem(storageKey, JSON.stringify(list));
+      setSavedEvents(list);
+      return true;
+    } catch {
+      setFeedback("The calendar could not save this change in your browser.");
+      return false;
+    } finally {
+      savingEvent.current = false;
+    }
+  }
+
+  async function addEvent(event) {
+    event.preventDefault();
+    const fields = Object.fromEntries(new FormData(event.currentTarget));
+    fields.title = fields.title.trim();
+    if (!fields.title) {
+      setFeedback("Enter an event title.");
+      return;
+    }
+    if (fields.endDate && fields.endDate < fields.startDate) {
+      setFeedback("Choose an end date on or after the start date.");
+      return;
+    }
+    if (await saveList((items) => [...items, { ...fields, id: createRecordId() }])) {
+      const date = parseDate(fields.startDate);
+      setMonth(new Date(date.getFullYear(), date.getMonth(), 1));
+      addDialog.current?.close();
+    }
+  }
+
+  async function deleteEvent() {
+    const id = detail.id;
+    if (await saveList((items) => items.filter((event, index) => (event.id ?? `calendar-${index}`) !== id))) {
+      detailDialog.current?.close();
+    }
+  }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-      {/* Event Details Modal */}
-      {activeModalEvent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-2xl border border-slate-200 relative animate-in zoom-in-95 duration-200">
-            <button
-              onClick={() => setActiveModalEvent(null)}
-              className="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition"
-              aria-label="Close modal"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            <div>
-              <span className={`inline-block text-[11px] font-bold uppercase px-3 py-1 rounded-full border ${getCategoryColor(activeModalEvent.category)}`}>
-                {activeModalEvent.badge || activeModalEvent.category}
-              </span>
-              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mt-2.5">
-                {activeModalEvent.title}
-              </h2>
+    <div className="calendar-page">
+      <section className="page-header calendar-hero">
+        <div className="wrap">
+          <div className="breadcrumb"><Link href="/">Home</Link> / <Link href="/events/">Events</Link> / Academic Calendar</div>
+          <span className="eyebrow">Official Department Schedule</span>
+          <h1>Academic Calendar 2026–27</h1>
+          <p>Browse chapter activities, university exams, academic deadlines, and college holidays.</p>
+          <div className="header-hero-bar">
+            <div className="cal-hero-badges">
+              <span className="cal-badge"><GraduationCap size={16} /> Odd Semester: Jul–Dec 2026</span>
+              <span className="cal-badge">SPPU Affiliated</span>
+              <span className="cal-badge">ICEM ACM Student Chapter</span>
             </div>
-
-            <div className="space-y-3 text-xs sm:text-sm text-slate-600 bg-slate-50 p-4 rounded-xl border border-slate-200">
-              <div className="flex items-center gap-2.5">
-                <CalendarIcon className="w-4 h-4 text-[#003c84] flex-shrink-0" />
-                <span>
-                  <strong>Date:</strong> {activeModalEvent.startDate} {activeModalEvent.endDate !== activeModalEvent.startDate && `to ${activeModalEvent.endDate}`}
-                </span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <Clock className="w-4 h-4 text-[#003c84] flex-shrink-0" />
-                <span><strong>Time:</strong> {activeModalEvent.time}</span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <MapPin className="w-4 h-4 text-[#003c84] flex-shrink-0" />
-                <span><strong>Venue:</strong> {activeModalEvent.venue}</span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <Users className="w-4 h-4 text-[#003c84] flex-shrink-0" />
-                <span><strong>Organizer:</strong> {activeModalEvent.organizer}</span>
-              </div>
-            </div>
-
-            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-              {activeModalEvent.description}
-            </p>
-
-            <div className="pt-2 flex gap-3">
-              {activeModalEvent.link ? (
-                <Link
-                  href={activeModalEvent.link}
-                  className="flex-1 py-2.5 px-4 rounded-xl bg-[#003c84] hover:bg-[#002d66] text-white font-bold text-xs sm:text-sm text-center shadow-xs transition"
-                >
-                  View Details &amp; Register
-                </Link>
-              ) : null}
-              <button
-                type="button"
-                onClick={() => setActiveModalEvent(null)}
-                className="py-2.5 px-5 rounded-xl border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm hover:bg-slate-50 transition"
-              >
-                Close
-              </button>
+            <div className="cal-hero-actions">
+              {isPublisher && <button type="button" className="btn btn-coral" onClick={() => openAdd()}><Plus size={15} /> Add Event</button>}
+              <button type="button" className="btn btn-outline" onClick={() => window.print()}><Printer size={15} /> Print Schedule</button>
+              <button type="button" className="btn btn-outline" onClick={() => downloadCalendar(filtered, "icem-academic-calendar.ics")}><Download size={15} /> Export (.ics)</button>
             </div>
           </div>
         </div>
-      )}
+      </section>
 
-      {/* Page Header */}
-      <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-3 py-1 rounded-full border border-teal-100">
-            Academic Year 2026–27
-          </span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#003c84] mt-2">
-            Academic &amp; Chapter Calendar
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl">
-            Synchronized schedule for the Department of AI &amp; Data Science. Track university exams, in-semester tests, chapter hackathons, bootcamps, capstone milestones, and institutional holidays.
-          </p>
+      <section className="wrap calendar-workspace" aria-label="Calendar">
+        <div className="cal-control-bar">
+          <div className="cal-nav-group">
+            <button type="button" className="cal-nav-btn" onClick={() => setMonth(new Date(year, monthIndex - 1, 1))} aria-label="Previous month">◀</button>
+            <h2 className="cal-month-display" aria-live="polite">{monthLabel}</h2>
+            <button type="button" className="cal-nav-btn" onClick={() => setMonth(new Date(year, monthIndex + 1, 1))} aria-label="Next month">▶</button>
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => setMonth(new Date())}>Today</button>
+          </div>
+          <div className="cal-actions">
+            <div className="cal-view-toggle" role="group" aria-label="Calendar view">
+              <button type="button" className="btn btn-sm" aria-pressed={view === "grid"} onClick={() => setView("grid")}><CalendarDays size={14} /> Month View</button>
+              <button type="button" className="btn btn-sm" aria-pressed={view === "agenda"} onClick={() => setView("agenda")}><List size={14} /> Agenda View</button>
+            </div>
+            {isPublisher && <button type="button" className="btn btn-blue btn-sm" onClick={() => openAdd()}><Plus size={15} /> Add Important Date</button>}
+          </div>
         </div>
 
-        <Link
-          href="/events"
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#003c84] hover:bg-[#002d66] text-white text-xs sm:text-sm font-bold shadow-xs transition flex-shrink-0"
-        >
-          <span>Explore Hackathons</span>
-          <ExternalLink className="w-3.5 h-3.5" />
-        </Link>
-      </div>
-
-      {/* Filter Tabs & View Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex flex-wrap gap-2">
-          {Object.entries(categoryLabels).map(([key, label]) => {
-            const isActive = selectedFilter === key;
-            return (
-              <button
-                key={key}
-                onClick={() => setSelectedFilter(key)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  isActive
-                    ? "bg-[#003c84] text-white shadow-xs"
-                    : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
-                }`}
-              >
-                {label}
-              </button>
-            );
-          })}
+        <div className="filter-pills-wrap">
+          <div className="filter-pills" role="group" aria-label="Event categories">
+            {Object.entries({ all: "All Milestones", ...categories }).map(([value, label]) => (
+              <button key={value} className={`pill-filter${category === value ? " active" : ""}`} type="button" aria-pressed={category === value} onClick={() => setCategory(value)}>{label}</button>
+            ))}
+          </div>
+          <input className="cal-search-input" type="search" aria-label="Search calendar events" placeholder="Search event, exam, venue…" value={query} onChange={(event) => setQuery(event.target.value)} />
         </div>
 
-        <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl self-start sm:self-auto border border-slate-200">
-          <button
-            onClick={() => setViewMode("list")}
-            className={`px-3 py-1 rounded-lg text-xs font-bold transition ${
-              viewMode === "list" ? "bg-white text-[#003c84] shadow-xs" : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            List View
-          </button>
-          <button
-            onClick={() => setViewMode("grid")}
-            className={`px-3 py-1 rounded-lg text-xs font-bold transition ${
-              viewMode === "grid" ? "bg-white text-[#003c84] shadow-xs" : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            Cards View
-          </button>
-        </div>
-      </div>
-
-      {/* Events List or Grid */}
-      {filteredEvents.length === 0 ? (
-        <div className="bg-white rounded-2xl border-2 border-dashed border-slate-200 p-12 text-center space-y-3">
-          <CalendarIcon className="w-10 h-10 text-slate-300 mx-auto" />
-          <h3 className="text-base font-bold text-slate-700">No events found in this category</h3>
-          <p className="text-xs text-slate-500">Select another filter or check back later for newly announced schedules.</p>
-        </div>
-      ) : viewMode === "list" ? (
-        <div className="space-y-3">
-          {filteredEvents.map((item) => (
-            <div
-              key={item.id}
-              onClick={() => setActiveModalEvent(item)}
-              className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#003c84] hover:shadow-md transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer group"
-            >
-              <div className="flex items-start sm:items-center gap-4">
-                <div className="w-14 h-14 rounded-xl bg-blue-50 border border-blue-100 flex flex-col items-center justify-center flex-shrink-0 text-center">
-                  <span className="text-[10px] font-bold text-[#003c84] uppercase">
-                    {new Date(item.startDate).toLocaleString("default", { month: "short" })}
-                  </span>
-                  <span className="text-lg font-black text-slate-900 leading-tight">
-                    {new Date(item.startDate).getDate()}
-                  </span>
-                </div>
-
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${getCategoryColor(item.category)}`}>
-                      {item.badge || item.category}
-                    </span>
-                    <span className="text-xs text-slate-500 flex items-center gap-1">
-                      <Clock className="w-3 h-3" /> {item.time}
-                    </span>
+        {view === "grid" ? (
+          <div className="cal-grid-card" tabIndex={0} aria-label={monthLabel}>
+            <div className="cal-weekdays" aria-hidden="true">
+              {weekdays.map((day) => <div className="cal-weekday" key={day}>{day}</div>)}
+            </div>
+            <div className="cal-days-grid">
+              {days.map((date) => {
+                const key = dateKey(date);
+                const dayEvents = filtered.filter((event) => event.startDate <= key && event.endDate >= key);
+                return (
+                  <div key={key} className={`cal-day-cell${date.getMonth() !== monthIndex ? " other-month" : ""}${key === dateKey(new Date()) ? " today" : ""}`}>
+                    <div className="cal-day-header">
+                      {isPublisher ? (
+                        <>
+                          <button type="button" className="cal-day-num" aria-label={`Add event for ${date.toDateString()}`} onClick={() => openAdd(key)}>{date.getDate()}</button>
+                          <span className="cal-add-chip" aria-hidden="true"><Plus size={13} /></span>
+                        </>
+                      ) : <span className="cal-day-num">{date.getDate()}</span>}
+                    </div>
+                    <div className="cal-events-list">
+                      {dayEvents.map((event) => (
+                        <button type="button" key={event.source + event.id} className={`cal-event-pill pill-${event.category}`} onClick={() => openDetail(event)} title={event.title} aria-label={event.title}>{event.title}</button>
+                      ))}
+                    </div>
                   </div>
-                  <h3 className="font-bold text-slate-900 text-sm sm:text-base group-hover:text-[#003c84] transition">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs text-slate-500 flex items-center gap-1">
-                    <MapPin className="w-3 h-3 text-slate-400" /> {item.venue}
-                  </p>
+                );
+              })}
+            </div>
+          </div>
+        ) : (
+          <div className="agenda-view active">
+            <h3 className="agenda-group-title"><CalendarDays size={16} /> {monthLabel}</h3>
+            <div className="agenda-cards">
+              {agenda.map((event) => {
+                const date = parseDate(event.startDate);
+                return (
+                  <article className="agenda-card" key={event.source + event.id}>
+                    <div className="agenda-left">
+                      <div className="agenda-date-box">
+                        <div className="agenda-month">{date.toLocaleDateString("en-US", { month: "short" })}</div>
+                        <div className="agenda-day">{date.getDate()}</div>
+                      </div>
+                      <div className="agenda-info">
+                        <h3>{event.title}</h3>
+                        <div className="agenda-meta">
+                          {event.time && <span><Clock size={14} /> {event.time}</span>}
+                          {event.venue && <span><MapPin size={14} /> {event.venue}</span>}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="agenda-right">
+                      <span className={`tag-badge ${event.category}`}>{categories[event.category] || "Event"}</span>
+                      <button type="button" className="btn btn-outline btn-sm" onClick={() => openDetail(event)}>Details</button>
+                    </div>
+                  </article>
+                );
+              })}
+              {!agenda.length && <p className="chapter-empty">No matching events this month.</p>}
+            </div>
+          </div>
+        )}
+      </section>
+
+      {isPublisher && (
+        <dialog className="cal-dialog modal-card" aria-labelledby="add-event-title" ref={addDialog}>
+          <div className="modal-head">
+            <h2 id="add-event-title">Add an Event to the Calendar</h2>
+            <button type="button" aria-label="Close" className="modal-close-btn" onClick={() => addDialog.current.close()}><X size={19} /></button>
+          </div>
+          <form onSubmit={addEvent}>
+            <div className="modal-body">
+              <div className="form-group"><label htmlFor="event-title">Event / Milestone Title</label><input id="event-title" name="title" required /></div>
+              <div className="form-row">
+                <div className="form-group">
+                  <label htmlFor="event-category">Category</label>
+                  <select id="event-category" name="category">{Object.entries(categories).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
+                </div>
+                <div className="form-group">
+                  <label htmlFor="event-priority">Priority Level</label>
+                  <select id="event-priority" name="priority"><option value="normal">Normal</option><option value="important">Important</option><option value="critical">Critical / Mandatory</option></select>
                 </div>
               </div>
-
-              <div className="flex items-center gap-3 self-end md:self-center">
-                <span className="text-xs font-semibold text-[#003c84] group-hover:underline">
-                  View Details →
-                </span>
+              <div className="form-row">
+                <div className="form-group"><label htmlFor="event-start">Start Date</label><input id="event-start" name="startDate" type="date" value={formDate} onChange={(event) => setFormDate(event.target.value)} required /></div>
+                <div className="form-group"><label htmlFor="event-end">End Date (optional)</label><input id="event-end" name="endDate" type="date" min={formDate || undefined} /></div>
               </div>
+              <div className="form-row">
+                <div className="form-group"><label htmlFor="event-time">Time / Duration</label><input id="event-time" name="time" /></div>
+                <div className="form-group"><label htmlFor="event-venue">Venue / Location</label><input id="event-venue" name="venue" /></div>
+              </div>
+              <div className="form-group"><label htmlFor="event-organizer">Organizing Body / Desk</label><input id="event-organizer" name="organizer" defaultValue="ICEM ACM Chapter" /></div>
+              <div className="form-group"><label htmlFor="event-description">Description &amp; Instructions</label><textarea id="event-description" name="description" rows={3} /></div>
+              {feedback && <p role="alert">{feedback}</p>}
             </div>
-          ))}
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredEvents.map((item) => (
-            <div
-              key={item.id}
-              onClick={() => setActiveModalEvent(item)}
-              className="bg-white rounded-2xl border border-slate-200 hover:border-[#003c84] p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between cursor-pointer group"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${getCategoryColor(item.category)}`}>
-                    {item.badge || item.category}
-                  </span>
-                  <span className="text-xs font-semibold text-slate-500">
-                    {item.startDate}
-                  </span>
-                </div>
-
-                <h3 className="font-bold text-slate-900 text-base group-hover:text-[#003c84] transition">
-                  {item.title}
-                </h3>
-
-                <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                  {item.description}
-                </p>
-              </div>
-
-              <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                <span className="text-slate-500 flex items-center gap-1">
-                  <MapPin className="w-3 h-3" /> {item.venue.split(",")[0]}
-                </span>
-                <span className="font-bold text-[#003c84]">Details →</span>
-              </div>
+            <div className="modal-foot">
+              <button type="button" className="btn btn-outline" onClick={() => addDialog.current.close()}>Cancel</button>
+              <button type="submit" className="btn btn-coral">Save to Academic Calendar</button>
             </div>
-          ))}
-        </div>
+          </form>
+        </dialog>
       )}
 
-      {/* Calendar Legend / Info Box */}
-      <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-600">
-        <div className="flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 text-[#003c84] flex-shrink-0" />
-          <span>Dates are subject to updates per SPPU University circulars and college council notifications.</span>
-        </div>
-        <Link
-          href="/dashboard"
-          className="font-bold text-[#003c84] hover:underline flex-shrink-0"
-        >
-          Check Official Circulars in Member Vault →
-        </Link>
-      </div>
+      <dialog className="cal-dialog modal-card" aria-labelledby="calendar-event-details" ref={detailDialog}>
+        {detail && (
+          <>
+            <div className="modal-head">
+              <div>
+                <span className={`tag-badge ${detail.category}`}>{detail.badge || categories[detail.category] || "Event"}</span>
+                <h2 id="calendar-event-details">{detail.title}</h2>
+              </div>
+              <button type="button" aria-label="Close" className="modal-close-btn" onClick={() => detailDialog.current.close()}><X size={19} /></button>
+            </div>
+            <div className="modal-body">
+              <dl className="cal-detail-meta">
+                <div><dt>Date</dt><dd>{detail.startDate}{detail.endDate !== detail.startDate && ` to ${detail.endDate}`}</dd></div>
+                {detail.time && <div><dt>Time</dt><dd>{detail.time}</dd></div>}
+                {detail.venue && <div><dt>Venue</dt><dd>{detail.venue}</dd></div>}
+                <div><dt>Desk</dt><dd>{detail.organizer}</dd></div>
+                {detail.priority && detail.priority !== "normal" && <div><dt>Priority</dt><dd>{detail.priority}</dd></div>}
+              </dl>
+              <p>{detail.description}</p>
+              {feedback && <p role="alert">{feedback}</p>}
+            </div>
+            <div className="modal-foot">
+              {detail.link === "/events" && <Link href="/events/" className="btn btn-blue btn-sm">Chapter Events</Link>}
+              {detailLink && <a href={detailLink} className="btn btn-blue btn-sm" target="_blank" rel="noopener noreferrer">Event Details</a>}
+              <a href={googleCalendarUrl(detail)} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm">Add to Google Calendar</a>
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => downloadCalendar([detail], "icem-event.ics")}>Download .ics</button>
+              {isPublisher && detail.source === "calendar" && <button type="button" className="btn btn-outline btn-sm cal-delete" onClick={deleteEvent}>Delete</button>}
+            </div>
+          </>
+        )}
+      </dialog>
     </div>
   );
 }

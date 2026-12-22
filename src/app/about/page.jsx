@@ -1,73 +1,111 @@
-import React from "react";
-import Image from "next/image";
-import { Globe, Sparkles, Terminal, CheckCircle2, Shield } from "lucide-react";
+import Link from "next/link";
+import { asset } from "@/components/siteAssets";
 
-export const metadata = {
-  title: "About | ICEM ACM Student Chapter",
-};
+export const metadata = { title: "About | ICEM ACM Student Chapter" };
 
 export default function AboutPage() {
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
-        <div className="max-w-3xl space-y-3">
-          <div className="inline-block text-xs font-bold uppercase text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded border border-teal-100">
-            About the Chapter
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#003c84]">
-            ICEM ACM Student Chapter
-          </h1>
-          <p className="text-slate-700 text-xs sm:text-sm leading-relaxed">
-            The ICEM Student Chapter of the Association for Computing Machinery (ACM) is the official student body of the Department of Artificial Intelligence &amp; Data Science at Indira College of Engineering and Management (ICEM), Pune.
-          </p>
+    <>
+      <section className="page-header">
+        <div className="wrap">
+          <div className="breadcrumb"><Link href="/">Home</Link> / About</div>
+          <span className="eyebrow"><span className="dot" style={{ width: "6px", height: "6px", borderRadius: "50%", background: "#0fa968", display: "inline-block" }} /> Est. under Dept. of AI &amp; Data Science</span>
+          <h1>About the ACM Student Chapter</h1>
+          <p>The ICEM Student Chapter of the Association for Computing Machinery (ACM) is the official student body of the Department of Artificial Intelligence &amp; Data Science, chartered to build a culture of hands-on learning, research, and community among computing students.</p>
         </div>
-      </div>
+      </section>
+      <section className="section">
+        <div className="wrap content-narrow prose">
+          <h2>Who we are</h2>
+          <p>ACM is the world's largest educational and scientific computing society, and our chapter is its student-run presence at Indira College of Engineering and Management (ICEM), Pune. We exist to connect classroom learning with real, hands-on practice — through workshops, hackathons, research circles, and a peer-mentorship culture where senior students actively guide juniors.</p>
+          <p>The chapter is run entirely by students, under the guidance of a Faculty Sponsor and Chapter Coordinator from the Department of AI &amp; Data Science, and operates in alignment with ACM's global chapter charter and code of conduct.</p>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white p-6 rounded-2xl border border-blue-100 shadow-sm">
-          <div className="flex items-center gap-2 mb-2">
-            <Sparkles className="w-5 h-5 text-teal-600" />
-            <h2 className="text-lg font-bold text-[#003c84]">Our Vision</h2>
-          </div>
-          <p className="text-slate-700 text-xs sm:text-sm leading-relaxed">
-            <strong>Building the next generation of computing practitioners:</strong> To cultivate a thriving student community where curiosity is met with mentorship, toolsets, and platforms to turn ideas into working systems.
-          </p>
-        </div>
-
-        <div className="bg-white p-6 rounded-2xl border border-teal-100 shadow-sm">
-          <div className="flex items-center gap-2 mb-2">
-            <Terminal className="w-5 h-5 text-teal-700" />
-            <h2 className="text-lg font-bold text-teal-800">Our Mission</h2>
-          </div>
-          <p className="text-slate-700 text-xs sm:text-sm leading-relaxed">
-            <strong>Learn by building, teach by mentoring:</strong> To provide consistent, high-standard technical bootcamps, hackathons, and research circles while fostering peer mentorship and global ACM engagement.
-          </p>
-        </div>
-      </div>
-
-      <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
-        <h2 className="text-xl font-bold text-[#003c84] mb-4">Six Core Chapter Objectives</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {[
-            { num: "01", title: "Applied Skill Building", desc: "Hands-on bootcamps across ML, Full-Stack, Cloud (AWS), and DSA." },
-            { num: "02", title: "Competitive Exposure", desc: "Organizing 24-hr/36-hr hackathons, coding contests, and symposiums." },
-            { num: "03", title: "Research Culture", desc: "Student paper-reading circle and publishing at research symposiums." },
-            { num: "04", title: "Peer Mentorship", desc: "Pairing seniors with juniors for project builds and placement prep." },
-            { num: "05", title: "Industry & Alumni Ties", desc: "Guest sessions with practitioners, mock interviews, and referrals." },
-            { num: "06", title: "Global ACM Engagement", desc: "ACM Student Membership, Digital Library, and SIG participation." },
-          ].map((item, idx) => (
-            <div key={idx} className="p-4 rounded-xl border border-slate-100 bg-slate-50/70 flex items-start gap-3">
-              <span className="w-7 h-7 rounded bg-[#003c84] text-white flex items-center justify-center font-bold text-xs font-mono flex-shrink-0">
-                {item.num}
-              </span>
-              <div>
-                <h3 className="font-bold text-slate-900 text-xs sm:text-sm">{item.title}</h3>
-                <p className="text-slate-600 text-xs leading-relaxed mt-0.5">{item.desc}</p>
-              </div>
+          <div style={{ background: "var(--surface)", border: "1px solid var(--line)", borderRadius: "var(--radius)", padding: "24px 28px", marginTop: "24px", boxShadow: "0 8px 24px -14px var(--shadow)", display: "flex", alignItems: "center", gap: "24px", flexWrap: "wrap" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "12px", background: "var(--surface-alt)", padding: "8px 14px", borderRadius: "10px", border: "1px solid var(--line)" }}>
+              <img src={asset("indira-college-logo.png")} alt="Indira College of Engineering &amp; Management" style={{ height: "52px", width: "auto", display: "block" }} />
+              <span style={{ width: "1px", height: "36px", background: "var(--line)", display: "inline-block" }} />
+              <img src={asset("acm-icem-logo.png")} alt="ACM ICEM Student Chapter" style={{ height: "52px", width: "auto", display: "block" }} />
             </div>
-          ))}
+            <div className="parent-affil-info" style={{ flex: "1" }}>
+              <span style={{ fontSize: "11px", fontWeight: "700", color: "var(--coral)", textTransform: "uppercase", letterSpacing: ".04em", display: "block", marginBottom: "4px" }}>Parent Institution &amp; Affiliation</span>
+              <h4 style={{ fontSize: "16px", fontWeight: "700", color: "var(--ink)", marginBottom: "4px" }}>Shree Chanakya Education Society (SCES)</h4>
+              <p style={{ fontSize: "13px", color: "var(--muted)", margin: "0", lineHeight: "1.5" }}>Indira College of Engineering &amp; Management (ICEM), Parandwadi, Pune — Approved by AICTE, Recognized by Govt. of Maharashtra, and Affiliated to Savitribai Phule Pune University (SPPU). Department of AI &amp; Data Science.</p>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
+      </section>
+      <section className="section section-alt">
+        <div className="wrap">
+          <div className="section-head">
+            <span className="eyebrow">Guiding statements</span>
+            <h2>Vision &amp; Mission</h2>
+          </div>
+          <div className="obj-grid">
+            <div className="obj-card" style={{ borderTop: "3px solid var(--blue)" }}>
+              <span className="num">Vision</span>
+              <h3>Building the next generation of computing practitioners</h3>
+              <p>To cultivate a thriving student community where curiosity about computing is met with the resources, mentorship, and opportunities to turn ideas into working systems — preparing every member for research, industry, and innovation.</p>
+            </div>
+            <div className="obj-card" style={{ borderTop: "3px solid var(--coral)" }}>
+              <span className="num">Mission</span>
+              <h3>Learn by building, teach by mentoring</h3>
+              <p>To provide consistent, high-quality technical programming — workshops, hackathons, and paper reading circles — while fostering peer-to-peer mentorship, ethical computing practice, and active participation in the global ACM community.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section className="section">
+        <div className="wrap">
+          <div className="section-head">
+            <span className="eyebrow">What we work toward</span>
+            <h2>Chapter Objectives</h2>
+          </div>
+          <div className="obj-grid">
+            <div className="obj-card">
+              <span className="num">01</span>
+              <h3>Skill Building</h3>
+              <p>Run regular workshops and bootcamps across machine learning, web/app development, cloud, and competitive programming.</p>
+            </div>
+            <div className="obj-card">
+              <span className="num">02</span>
+              <h3>Competitive Exposure</h3>
+              <p>Organise and encourage participation in hackathons, coding competitions, and inter-collegiate technical symposiums.</p>
+            </div>
+            <div className="obj-card">
+              <span className="num">03</span>
+              <h3>Research Culture</h3>
+              <p>Sustain a student research and paper-reading circle, encouraging original student work at symposiums and conferences.</p>
+            </div>
+            <div className="obj-card">
+              <span className="num">04</span>
+              <h3>Peer Mentorship</h3>
+              <p>Pair senior students with juniors for guided project work, interview preparation, and academic support.</p>
+            </div>
+            <div className="obj-card">
+              <span className="num">05</span>
+              <h3>Industry &amp; Alumni Ties</h3>
+              <p>Bring in guest sessions from alumni and industry mentors, and connect members to internships and research opportunities.</p>
+            </div>
+            <div className="obj-card">
+              <span className="num">06</span>
+              <h3>ACM Global Engagement</h3>
+              <p>Encourage individual ACM Student Membership and participation in ACM's Special Interest Groups (SIGs), Digital Library, and events.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section className="cta-banner">
+        <div className="wrap">
+          <div>
+            <h2>Want to see who runs the chapter?</h2>
+            <p>Meet the Executive Committee, our Faculty Sponsor, and the students behind every event.</p>
+          </div>
+          <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
+            <Link href="/committee/" className="btn btn-outline">View Committee</Link>
+            <Link href="/membership/" className="btn btn-coral">Become a Member</Link>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

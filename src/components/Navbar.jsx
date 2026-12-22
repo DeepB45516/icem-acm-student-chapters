@@ -1,232 +1,160 @@
 "use client";
 
-import React, { useState } from "react";
-import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Shield, Menu, X, LogIn, ChevronRight, ExternalLink } from "lucide-react";
-import logoPic from "../../public/Logo.png";
+import { usePathname, useRouter } from "next/navigation";
+import { Instagram, Mail, Menu, Phone, X } from "lucide-react";
+import { asset } from "./siteAssets";
+import { signOutOfPortal } from "../auth/portalAuth";
+import { useSiteSession } from "./useSiteSession";
+
+const pages = [
+  ["/", "Home"],
+  ["/about/", "About"],
+  ["/committee/", "Committee"],
+  ["/events/", "Events"],
+  ["/calendar/", "Academic Calendar"],
+  ["/achievements/", "Achievements"],
+  ["/membership/", "Membership"],
+  ["/contact/", "Contact"],
+];
+
+function BrandLogos({ drawer = false }) {
+  return (
+    <div className={drawer ? "drawer-logos" : "logo-lockup"}>
+      <img src={asset("indira-college-logo.png")} alt="Indira College of Engineering & Management" className={drawer ? "drawer-logo-img" : "logo-img college-logo"} />
+      <span className={drawer ? "drawer-logo-divider" : "logo-divider"} />
+      <img src={asset("acm-icem-logo.png")} alt="ICEM ACM Student Chapter" className={drawer ? "drawer-logo-img" : "logo-img chapter-logo"} />
+    </div>
+  );
+}
 
 export default function Navbar() {
+  const path = usePathname();
+  const router = useRouter();
+  const isDashboard = path.replace(/\/$/, "") === "/dashboard";
   const [isOpen, setIsOpen] = useState(false);
-  const pathname = usePathname();
+  const [signOutError, setSignOutError] = useState("");
+  const user = useSiteSession();
+  const menu = useRef(null);
+  const close = useRef(null);
 
-  const navItems = [
-    { label: "Home", href: "/" },
-    { label: "About Us", href: "/about" },
-    { label: "Committee", href: "/committee" },
-    { label: "Events & Hackathons", href: "/events" },
-    { label: "Academic Calendar", href: "/calendar" },
-    { label: "Membership", href: "/membership" },
-    { label: "Achievements", href: "/achievements" },
-    { label: "Member Vault", href: "/dashboard" },
-    { label: "Contact Us", href: "/contact" },
-  ];
+  useEffect(() => {
+    if (!isOpen) return;
+    close.current?.focus();
+
+    function handleEscape(event) {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+        menu.current?.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
+  }, [isOpen]);
+
+  async function handleSignOut() {
+    setSignOutError("");
+    try {
+      await signOutOfPortal();
+      setIsOpen(false);
+      if (!isDashboard) router.push("/login/");
+    } catch (error) {
+      setSignOutError(error.message);
+    }
+  }
+
+  function renderLink(href, label, className) {
+    const active = path.replace(/\/$/, "") === href.replace(/\/$/, "");
+    return (
+      <li key={href} className={className}>
+        <Link href={href} className={active ? "active" : undefined} aria-current={active ? "page" : undefined} onClick={() => setIsOpen(false)}>
+          {label}
+        </Link>
+      </li>
+    );
+  }
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-white border-b border-slate-200/90 shadow-2xs">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between min-h-[72px] lg:h-[84px] gap-4">
-          
-          {/* Left: Official ICEM Logo + Chapter Co-Branding */}
-          <Link href="/" className="flex items-center gap-3 py-2 flex-shrink-0 group">
-            <div className="relative h-11 w-40 sm:h-12 sm:w-48 xl:h-13 xl:w-52 2xl:h-15 2xl:w-60 flex-shrink-0">
-              <Image
-                src={logoPic}
-                alt="Indira College of Engineering & Management"
-                fill
-                className="object-contain object-left transition-opacity group-hover:opacity-95"
-                priority
-              />
-            </div>
-
-            <div className="h-9 w-[1px] bg-slate-200 hidden 2xl:block"></div>
-
-            <div className="hidden 2xl:flex flex-col justify-center">
-              <span className="font-extrabold text-xs text-[#003c84] tracking-tight leading-tight whitespace-nowrap">
-                ACM Student Chapter
-              </span>
-              <span className="text-[10px] text-slate-500 font-semibold tracking-tight mt-0.5 whitespace-nowrap">
-                Dept. of AI &amp; Data Science
-              </span>
-            </div>
-          </Link>
-
-          {/* Right: 2-Tier Layout Inspired by indiraicem.ac.in */}
-          <div className="hidden xl:flex flex-col items-end py-1 flex-1 max-w-5xl">
-            
-            {/* Tier 1: Micro Utility Row */}
-            <div className="flex items-center justify-end gap-2 text-[11px] 2xl:text-[11.5px] text-slate-600 font-medium pb-1.5 border-b border-slate-100 w-full whitespace-nowrap">
-              <a
-                href="mailto:acmstudentchapter@indiraicem.ac.in"
-                className="hover:text-[#003c84] transition"
-              >
-                <b>acmstudentchapter</b>@indiraicem.ac.in
-              </a>
-              <span className="text-slate-300">|</span>
-              <a
-                href="https://www.instagram.com/icem_acm?utm_source=qr&stkn=MWUxZTY0eWVjN3VtNg=="
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-pink-600 transition flex items-center gap-1 font-semibold text-[#003c84]"
-              >
-                <span>@icem_acm</span>
-              </a>
-              <span className="text-slate-300">|</span>
-              <a
-                href="https://indiraicem.ac.in/programs/ai-ds/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#003c84] hover:text-[#278da4] font-semibold transition flex items-center gap-0.5"
-              >
-                <span>Dept. of AI &amp; DS</span>
-                <ExternalLink className="w-2.5 h-2.5 text-[#278da4]" />
-              </a>
-              <span className="text-slate-300">|</span>
-              <a
-                href="https://dl.acm.org"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-[#003c84] transition hidden 2xl:inline"
-              >
-                ACM Digital Library
-              </a>
-              <span className="text-slate-300 hidden 2xl:inline">|</span>
-              <a
-                href="https://www.acm.org"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-[#003c84] transition hidden 2xl:inline"
-              >
-                ACM.org
-              </a>
-              <span className="text-slate-300 hidden 2xl:inline">|</span>
-              <a
-                href="https://indiraicem.ac.in"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-[#003c84] flex items-center gap-0.5 transition"
-              >
-                <span>ICEM Portal</span>
-                <ExternalLink className="w-2.5 h-2.5 text-slate-400" />
-              </a>
-              <span className="text-slate-300">|</span>
-              <Link
-                href="/login"
-                prefetch={false}
-                className="bg-[#003c84] hover:bg-[#002d66] text-white px-2.5 py-0.5 rounded text-[11px] font-semibold transition whitespace-nowrap"
-              >
-                Sign In
-              </Link>
-              
-              {/* Right-Docked Solid Button */}
-              <Link
-                href="/membership"
-                prefetch={false}
-                className="bg-[#003c84] hover:bg-[#278da4] text-white px-3 py-1 font-bold text-xs tracking-wide uppercase transition-colors rounded-sm ml-1 whitespace-nowrap"
-              >
-                Join Chapter
-              </Link>
-            </div>
-
-            {/* Tier 2: Main Academic Navigation Row */}
-            <nav className="flex items-center gap-3.5 xl:gap-4 2xl:gap-6 pt-2 overflow-hidden">
-              {navItems.map((item) => {
-                const isActive = pathname === item.href;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    prefetch={false}
-                    className={`text-[12.5px] 2xl:text-[13.5px] font-bold tracking-tight transition-colors duration-150 py-1 relative whitespace-nowrap ${
-                      isActive
-                        ? "text-[#003c84] border-b-2 border-[#003c84]"
-                        : "text-slate-800 hover:text-[#003c84]"
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </nav>
+    <div className="site-nav-pinned">
+      <div className="topbar">
+        <div className="wrap">
+          <div className="topbar-left">
+            <span><Phone size={14} aria-hidden="true" /> <b>Chapter Desk:</b> <a href="tel:+919881383933">+91 98813 83933</a></span>
+            <span><Phone size={14} aria-hidden="true" /> <b>Student Coordinator:</b> <a href="tel:+917700024760">+91 7700 024 760</a></span>
+            <span><Mail size={14} aria-hidden="true" /> <a href="mailto:acmstudentchapter@indiraicem.ac.in"><b>acmstudentchapter</b>@indiraicem.ac.in</a></span>
           </div>
-
-          {/* Medium Screen (Tablet) Actions */}
-          <div className="hidden md:flex xl:hidden items-center gap-2">
-            <Link
-              href="/login"
-              className="px-3 py-1.5 rounded text-xs font-semibold text-slate-700 hover:text-[#003c84] hover:bg-slate-50 transition border border-slate-200 whitespace-nowrap"
-            >
-              Sign In
-            </Link>
-            <Link
-              href="/membership"
-              className="bg-[#003c84] hover:bg-[#002d66] text-white px-3.5 py-1.5 rounded text-xs font-bold transition whitespace-nowrap"
-            >
-              Join Chapter
-            </Link>
+          <div className="topbar-social">
+            <a href="https://www.instagram.com/icem_acm?utm_source=qr&stkn=MWUxZTY0eWVjN3VtNg==" target="_blank" rel="noopener" aria-label="Instagram"><Instagram size={16} aria-hidden="true" /></a>
           </div>
-
-          {/* Mobile Hamburger Button */}
-          <button
-            onClick={() => setIsOpen(!isOpen)}
-            className="xl:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100 transition border border-slate-200"
-            aria-label="Toggle Menu"
-          >
-            {isOpen ? <X className="w-6 h-6 text-[#003c84]" /> : <Menu className="w-6 h-6 text-[#003c84]" />}
-          </button>
         </div>
       </div>
-
-      {/* Mobile Navigation Drawer */}
-      {isOpen && (
-        <div className="xl:hidden bg-white border-b border-slate-200 px-5 py-4 space-y-3 animate-in fade-in-0 duration-200 shadow-xl">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-            <div>
-              <p className="text-xs font-bold text-[#003c84]">ICEM ACM Student Chapter</p>
-              <p className="text-[10px] text-slate-500">Department of AI &amp; Data Science</p>
+      <header className="site-header">
+        <div className="wrap">
+          <Link href="/" className="logo" aria-label="ICEM ACM Student Chapter homepage">
+            <BrandLogos />
+            <div className="logo-text">
+              <span className="logo-title">ICEM ACM <span className="logo-highlight">Student Chapter</span></span>
+              <small className="logo-subtitle">Dept. of AI &amp; Data Science • Indira ICEM</small>
             </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-1 pt-1">
-            {navItems.map((item) => {
-              const isActive = pathname === item.href;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setIsOpen(false)}
-                  className={`px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-between transition ${
-                    isActive
-                      ? "bg-[#003c84]/10 text-[#003c84] font-bold"
-                      : "text-slate-700 hover:bg-slate-50"
-                  }`}
-                >
-                  <span>{item.label}</span>
-                  <ChevronRight className="w-3 h-3 text-slate-400" />
-                </Link>
-              );
-            })}
-          </div>
-
-          <div className="pt-3 border-t border-slate-100 flex gap-2">
-            <Link
-              href="/login"
-              onClick={() => setIsOpen(false)}
-              className="flex-1 text-center py-2.5 rounded-lg border border-slate-200 text-slate-800 text-xs font-semibold hover:bg-slate-50"
-            >
-              Sign In
-            </Link>
-            <Link
-              href="/membership"
-              onClick={() => setIsOpen(false)}
-              className="flex-1 text-center py-2.5 rounded-lg bg-[#003c84] text-white text-xs font-bold shadow-xs"
-            >
-              Join Chapter (Free)
-            </Link>
-          </div>
+          </Link>
+          {isDashboard ? (
+            <div className="portal-site-actions">
+              <Link href="/" className="btn btn-outline btn-sm">Public Site</Link>
+              <button type="button" className="btn btn-coral btn-sm" onClick={handleSignOut}>Sign Out</button>
+            </div>
+          ) : (
+            <>
+              <div className={`nav-backdrop${isOpen ? " open" : ""}`} onClick={() => setIsOpen(false)} aria-hidden="true" />
+              <nav id="site-navigation" className={isOpen ? "open" : undefined} aria-label="Primary navigation">
+                <div className="nav-drawer-header">
+                  <div className="drawer-brand">
+                    <BrandLogos drawer />
+                    <div className="drawer-brand-text">
+                      <span className="drawer-title">ICEM ACM Chapter</span>
+                      <span className="drawer-sub">Indira College • AI &amp; DS</span>
+                    </div>
+                  </div>
+                  <button type="button" className="nav-close" ref={close} onClick={() => { setIsOpen(false); menu.current?.focus(); }} aria-label="Close menu"><X size={22} /></button>
+                </div>
+                <ul>
+                  {pages.map(([href, label]) => renderLink(href, label))}
+                  {user
+                    ? renderLink("/dashboard/", "Dashboard", "mobile-only-nav")
+                    : renderLink("/login/", "Sign In", "mobile-only-nav")}
+                </ul>
+                <div className="drawer-footer-actions">
+                  {user ? (
+                    <>
+                      <Link href="/dashboard/" className="btn btn-blue btn-sm" onClick={() => setIsOpen(false)}>My Dashboard</Link>
+                      <button type="button" className="btn btn-outline btn-sm" onClick={handleSignOut}>Sign Out</button>
+                    </>
+                  ) : (
+                    <Link href="/membership/" className="btn btn-coral btn-sm" onClick={() => setIsOpen(false)}>Become a Member</Link>
+                  )}
+                </div>
+              </nav>
+              <div className="header-cta">
+                {user ? (
+                  <div className="user-header-actions active">
+                    <span className="user-greeting">Hi, <b>{(user.name || "Member").split(" ")[0]}</b></span>
+                    <Link href="/dashboard/" className="btn btn-coral">My Dashboard</Link>
+                    <button type="button" className="btn btn-outline" onClick={handleSignOut}>Sign Out</button>
+                  </div>
+                ) : (
+                  <div className="guest-header-actions">
+                    <Link href="/login/" className="btn btn-outline">Sign In</Link>
+                    <Link href="/membership/" className="btn btn-coral">Become a Member</Link>
+                  </div>
+                )}
+                <button type="button" className="menu-toggle" ref={menu} onClick={() => setIsOpen(!isOpen)} aria-label="Open menu" aria-expanded={isOpen} aria-controls="site-navigation"><Menu size={24} /></button>
+              </div>
+            </>
+          )}
         </div>
-      )}
-    </header>
+      </header>
+      {signOutError && <p className="wrap" role="alert">{signOutError}</p>}
+    </div>
   );
 }

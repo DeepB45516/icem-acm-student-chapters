@@ -1,46 +1,26 @@
-import { Space_Grotesk, Inter } from "next/font/google";
 import "./globals.css";
-import Navbar from "@/components/Navbar";
+import SiteShell from "@/components/SiteShell";
 import Footer from "@/components/Footer";
-import PageLoadingWatcher from "@/components/PageLoadingWatcher";
+import { basePath } from "@/components/siteAssets";
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-heading",
-  weight: ["500", "600", "700"],
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-body",
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
+const icon = `${basePath}/shortLogo.png`;
 
 export const metadata = {
   title: "ICEM ACM Student Chapter | Department of AI & Data Science",
   description: "Official portal of the ICEM ACM Student Chapter, Department of AI & Data Science, Indira College of Engineering and Management (ICEM), Pune.",
-  icons: {
-    icon: "/icem-acm/shortLogo.png",
-    shortcut: "/icem-acm/shortLogo.png",
-    apple: "/icem-acm/shortLogo.png",
-  },
+  icons: { icon, shortcut: icon, apple: icon },
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${spaceGrotesk.variable} ${inter.variable}`} suppressHydrationWarning>
+    <html lang="en">
       <head>
-        <link rel="icon" type="image/png" href="/icem-acm/shortLogo.png" />
-        <link rel="shortcut icon" href="/icem-acm/shortLogo.png" />
-        <link rel="apple-touch-icon" href="/icem-acm/shortLogo.png" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
       </head>
-      <body className="flex flex-col min-h-screen bg-white text-slate-900 font-sans antialiased selection:bg-[#003c84] selection:text-white" suppressHydrationWarning>
-        <Navbar />
-        <PageLoadingWatcher />
-        <main className="flex-1">{children}</main>
-        <Footer />
+      <body>
+        <SiteShell footer={<Footer />}>{children}</SiteShell>
       </body>
     </html>
   );
